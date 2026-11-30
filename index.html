@@ -7,7 +7,7 @@
 <meta name="description" content="Lyra: pemutar musik offline-first untuk desktop & Android. Ringan, cepat, tanpa iklan. Tauri 2 + React.">
 <style>
   :root{
-    --bg:#0a0a0f; --bg2:#101018; --fg:#eef0f8; --muted:#9aa0b5;
+    --bg:#0a0a0f; --fg:#eef0f8; --muted:#9aa0b5;
     --accent:#8b5cf6; --accent2:#22d3ee; --card:#16161f;
     --border:#26263a; --radius:16px;
     --grad:linear-gradient(135deg,var(--accent),var(--accent2));
@@ -20,7 +20,6 @@
     -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-  /* ambient glows */
   body::before,body::after{
     content:""; position:fixed; border-radius:50%; filter:blur(120px); z-index:-1; opacity:.22;
   }
@@ -34,33 +33,31 @@
   .nav a{color:var(--muted);text-decoration:none;margin-left:22px;font-size:.92rem}
   .nav a:hover{color:var(--fg)}
 
-  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:44px;align-items:center;padding:64px 0 40px}
+  .hero{text-align:center;padding:72px 0 40px;max-width:720px;margin:0 auto}
+  .hero .logo-big{width:96px;height:96px;border-radius:24px;margin:0 auto 24px;display:block;
+    box-shadow:0 20px 60px rgba(139,92,246,.4)}
   .hero h1{font-size:3rem;line-height:1.12;letter-spacing:-.02em;margin-bottom:16px}
   .hero h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .hero p.sub{color:var(--muted);font-size:1.08rem;max-width:520px}
-  .badges{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+  .hero p.sub{color:var(--muted);font-size:1.08rem}
+  .badges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:22px 0}
   .badge{font-size:.82rem;padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted)}
-  .cta{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:8px}
   .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-weight:600;
     padding:13px 22px;border-radius:12px;font-size:.95rem;transition:transform .15s, box-shadow .15s}
   .btn:hover{transform:translateY(-2px)}
   .btn.primary{background:var(--grad);color:#0a0a0f;box-shadow:0 8px 30px rgba(139,92,246,.35)}
   .btn.ghost{border:1px solid var(--border);background:var(--card);color:var(--fg)}
   .btn.ghost:hover{border-color:var(--accent)}
-  .hero .phone{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-    padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  .hero .phone img{width:100%;border-radius:10px;display:block}
-  .hero .phone .cap{font-size:.82rem;color:var(--muted);text-align:center;padding:10px 4px 2px}
 
-  section{padding:56px 0}
+  section{padding:52px 0}
   .sec-head{text-align:center;margin-bottom:40px}
   .sec-head h2{font-size:2rem;margin-bottom:8px}
   .sec-head p{color:var(--muted);max-width:600px;margin:0 auto}
 
   .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:transform .2s,border-color .2s}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:26px;transition:transform .2s,border-color .2s;text-align:center}
   .card:hover{transform:translateY(-4px);border-color:var(--accent)}
-  .card .ic{width:44px;height:44px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:16px}
+  .card .ic{width:44px;height:44px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto 16px}
   .card h3{font-size:1.05rem;margin-bottom:8px}
   .card p{color:var(--muted);font-size:.92rem}
 
@@ -69,11 +66,6 @@
   .sitem .t{font-weight:700;margin-bottom:4px}
   .sitem small{color:var(--muted)}
   .sitem .ro{font-size:1.6rem;margin-bottom:8px;display:block}
-
-  .shot{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  .shot figure{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
-  .shot img{width:100%;display:block}
-  .shot figcaption{padding:12px 16px;font-size:.85rem;color:var(--muted)}
 
   .dl{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
   .dlcard{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center;display:flex;flex-direction:column}
@@ -86,10 +78,8 @@
   footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
   @media(max-width:820px){
-    .hero{grid-template-columns:1fr;padding:40px 0}
     .hero h1{font-size:2.3rem}
     .feat,.stack,.dl{grid-template-columns:1fr}
-    .shot{grid-template-columns:1fr}
     .nav a{margin-left:14px}
   }
 </style>
@@ -98,37 +88,32 @@
 
 <header class="nav wrap">
   <div class="logo"><img src="logo.png" alt="Lyra logo"><em>Lyra</em></div>
-  <nav><a href="#fitur">Fitur</a><a href="#stack">Stack</a><a href="#tampilan">Tampilan</a><a href="#unduh">Unduh</a></nav>
+  <nav><a href="#fitur">Fitur</a><a href="#stack">Stack</a><a href="#unduh">Unduh</a></nav>
 </header>
 
 <section class="hero wrap">
-  <div>
-    <h1>Pemutar musik<br><span class="g">offline-first</span> yang ringan.</h1>
-    <p class="sub">Lyra memutar file audio lokal, mengelola playlist, menyinkronkan lirik, dan bahkan streaming YouTube — tanpa akun, tanpa iklan, tanpa telemetri. Satu app untuk desktop &amp; Android.</p>
-    <div class="badges">
-      <span class="badge">⚡ Tauri 2 / Rust</span>
-      <span class="badge">⚛ React 19</span>
-      <span class="badge">📴 Offline</span>
-      <span class="badge">💎 Liquid Glass</span>
-    </div>
-    <div class="cta">
-      <a class="btn primary" href="#unduh">⬇ Unduh</a>
-      <a class="btn ghost" href="https://github.com/Maxodus126/Lyra-Music">GitHub</a>
-    </div>
+  <img class="logo-big" src="logo.png" alt="Lyra logo">
+  <h1>Pemutar musik <span class="g">offline-first</span> yang ringan.</h1>
+  <p class="sub">Lyra memutar file audio lokal, mengelola playlist, menyinkronkan lirik, dan bahkan streaming YouTube — tanpa akun, tanpa iklan, tanpa telemetri. Satu app untuk desktop &amp; Android.</p>
+  <div class="badges">
+    <span class="badge">⚡ Tauri 2 / Rust</span>
+    <span class="badge">⚛ React 19</span>
+    <span class="badge">📴 Offline</span>
+    <span class="badge">💎 Liquid Glass</span>
   </div>
-  <div class="phone">
-    <img src="mobile.png" alt="Lyra di Android">
-    <div class="cap">Tampilan mobile — bottom-nav + mini player</div>
+  <div class="cta">
+    <a class="btn primary" href="#unduh">⬇ Unduh</a>
+    <a class="btn ghost" href="https://github.com/Maxodus126/Lyra-Music">GitHub</a>
   </div>
 </section>
 
 <section class="wrap" id="fitur">
   <div class="sec-head"><h2>Kenapa Lyra?</h2><p>Semua yang Anda harapkan dari pemutar musik modern, tanpa berat dan tanpa online.</p></div>
   <div class="feat">
-    <div class="card"><div class="ic">🎵</div><h3>Playback offline-first</h3><p>Putar file audio lokal via HTMLAudioElement dengan streaming offline `lyra-local://`.</p></div>
+    <div class="card"><div class="ic">🎵</div><h3>Playback offline-first</h3><p>Putar file audio lokal dengan streaming offline `lyra-local://`.</p></div>
     <div class="card"><div class="ic">🗂</div><h3>Impor fleksibel</h3><p>CSV (Spotify/Apple), M3U, JSON, dan impor via tautan dengan pencocokan otomatis.</p></div>
     <div class="card"><div class="ic">📄</div><h3>Lirik sinkron</h3><p>Lirik tersimpan lokal, sinkron dengan lagu, dan bisa di-edit manual.</p></div>
-    <div class="card"><div class="ic">📴</div><h3>Mode offline</h3><p>Antrean unduhan, cache audio di IndexedDB, dan badge OFFLINE di kartu.</p></div>
+    <div class="card"><div class="ic">📴</div><h3>Mode offline</h3><p>Antrean unduhan, cache audio, dan badge OFFLINE di kartu.</p></div>
     <div class="card"><div class="ic">📻</div><h3>Radio artis</h3><p>Radio "sejenis artis" — putar semua lagu artis yang sama dari pustaka.</p></div>
     <div class="card"><div class="ic">🎚</div><h3>Equalizer 5-band</h3><p>Web Audio API peaking filter, diaktifkan saat dibutuhkan (hemat RAM).</p></div>
   </div>
@@ -144,20 +129,12 @@
   </div>
 </section>
 
-<section class="wrap" id="tampilan">
-  <div class="sec-head"><h2>Tampilan</h2><p>Linux Glass — gelap, terang, liquid, dengan kaca blur &amp; gradien brand.</p></div>
-  <div class="shot">
-    <figure><img src="desktop.png" alt="Lyra desktop"><figcaption>Desktop — sidebar, pustaka, mini-player</figcaption></figure>
-    <figure><img src="mobile.png" alt="Lyra Android"><figcaption>Android — bottom-nav + fullscreen player</figcaption></figure>
-  </div>
-</section>
-
 <section class="wrap" id="unduh">
   <div class="sec-head"><h2>Unduh</h2><p>Rilis resmi tersedia di halaman Releases GitHub.</p></div>
   <div class="dl">
     <div class="dlcard">
       <span class="os">🪟</span><h3>Windows</h3>
-      <p>Installer NSIS x64. Termasuk streaming YouTube + shortcut media global.</p>
+      <p>Installer NSIS x64, streaming YouTube + shortcut media global.</p>
       <a class="btn primary" href="https://github.com/Maxodus126/Lyra-Music/releases">Setup.exe</a>
     </div>
     <div class="dlcard">
@@ -167,7 +144,7 @@
     </div>
     <div class="dlcard">
       <span class="os">🗜</span><h3>Portable</h3>
-      <p>lyra.exe — jalankan langsung tanpa instalasi.</p>
+      <p>jalra.exe — jalankan langsung tanpa instalasi.</p>
       <a class="btn ghost" href="https://github.com/Maxodus126/Lyra-Music/releases">Portable</a>
     </div>
   </div>
