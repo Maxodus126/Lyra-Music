@@ -56,10 +56,18 @@ export const useLibraryStore = create<LibrarySlice>()(
         if (paths.length === 0) return;
         set({ importing: true, error: null });
         try {
-          await invoke("import_local_tracks", { paths });
+          const result = await invoke<TrackEntry[]>("import_local_tracks", { paths });
           await get().refresh(true);
+          useToastStore.getState().show(
+            result.length > 0
+              ? `✓ ${result.length} track berhasil diimpor`
+              : "Tidak ada track yang berhasil diimpor (periksa format/izin file)",
+            result.length > 0 ? "success" : "error",
+          );
         } catch (e) {
-          set({ error: String(e) });
+          const msg = String(e);
+          set({ error: msg });
+          useToastStore.getState().show(`Impor gagal: ${msg}`, "error");
         } finally {
           set({ importing: false });
         }

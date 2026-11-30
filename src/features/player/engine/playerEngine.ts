@@ -6,6 +6,7 @@ import { listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { useStatsStore } from "../../library/store/statsStore";
 import { trackStarted } from "../../library/store/scrobbleStore";
+import { useToastStore } from "../../../shared/ui/toast";
 
 function shuffledIndices(count: number): number[] {
   const idx = Array.from({ length: count }, (_, i) => i);
@@ -26,6 +27,13 @@ class PlayerEngine {
     this.audio.preload = "auto";
 
     this.audio.addEventListener("playing", () => this.setStatus("playing"));
+    this.audio.addEventListener("error", () => {
+      this.setStatus("paused");
+      useToastStore.getState().show(
+        `Gagal memutar audio: ${this.audio.src || "(kosong)"}`,
+        "error",
+      );
+    });
     this.audio.addEventListener("pause", () => {
       if (this.audio.ended) this.handleEnded();
       else this.setStatus("paused");
