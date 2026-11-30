@@ -1,11 +1,17 @@
 // Local playlists (offline substitute for cloud playlists) — persisted.
+// A playlist either references library track ids (`trackIds`) — used by local
+// library playlists — or carries inline stream tracks (`tracks`) for imported
+// online playlists (ala Auralys: streaming-first, no local copy needed).
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { Track } from "../../../shared/types/track";
 
 export interface Playlist {
   id: string;
   name: string;
   trackIds: string[];
+  /** Inline stream tracks (online-imported playlists). */
+  tracks?: Track[];
   createdAt: number;
 }
 
@@ -17,6 +23,8 @@ interface PlaylistSlice {
   addToPlaylist: (id: string, trackId: string) => void;
   removeFromPlaylist: (id: string, trackId: string) => void;
   reorderTrackIds: (playlistId: string, trackIds: string[]) => void;
+  /** Append inline stream tracks (imported online playlists). */
+  appendTracks: (id: string, tracks: Track[]) => void;
 }
 
 let seq = 1;
@@ -70,6 +78,15 @@ export const usePlaylistStore = create<PlaylistSlice>()(
         set({
           playlists: get().playlists.map((p) =>
             p.id === playlistId ? { ...p, trackIds } : p,
+          ),
+        }),
+
+      appendTracks: (id, tracks) =>
+        set({
+          playlists: get().playlists.map((p) =>
+            p.id === id
+              ? { ...p, tracks: [...(p.tracks ?? []), ...tracks] }
+              : p,
           ),
         }),
     }),

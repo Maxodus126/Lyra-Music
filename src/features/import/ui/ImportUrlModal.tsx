@@ -12,12 +12,14 @@ const fmtDur = (ms?: number) => {
   return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, "0")}`;
 };
 
-/** Import playlist dari URL Spotify / YouTube Music langsung (Share-link, ala Auralys). */
+/** Import playlist dari URL Spotify / YouTube Music (Share-link, ala Auralys).
+ *  Streaming-first: setap track di-resolve ke YouTube, langsung playable,
+ *  tanpa perlu pustaka / file lokal. */
 export function ImportUrlModal() {
   const { open: isOpen, items, loading, error, summary, closeImport, resolveUrl, setDecision, setAll } =
     useImportUrlStore();
   const playlists = usePlaylistStore((s) => s.playlists);
-  const { createPlaylist, addToPlaylist } = usePlaylistStore();
+  const { createPlaylist, appendTracks } = usePlaylistStore();
   const playTrack = usePlayerStore((s) => s.playTrack);
   const toast = useToast();
 
@@ -33,23 +35,21 @@ export function ImportUrlModal() {
   };
 
   const handleConfirm = () => {
-    const approved = items.filter((i) => i.decision === "approve" && i.proposed);
+    const approved = items.filter((i) => i.decision === "approve" && i.stream);
     if (approved.length === 0) {
       toast("Tidak ada track yang disetujui.", "error");
       return;
     }
     const pid = target === "__new__" ? createPlaylist(name.trim() || "Impor playlist") : target;
-    for (const it of approved) {
-      if (it.proposed) addToPlaylist(pid, it.proposed.id);
-    }
-    toast(`${approved.length} track ditambahkan ke playlist.`, "success");
+    appendTracks(pid, approved.map((i) => i.stream!));
+    toast(`${approved.length} track streaming ditambahkan ke playlist.`, "success");
     closeImport();
   };
 
   return (
     <Modal onClose={closeImport} title="Impor dari tautan playlist">
       <p style={{ margin: "0 0 12px", fontSize: 13, color: "var(--text-tertiary)" }}>
-        Tempel tautan playlist Spotify atau YouTube Music. Track yang cocok dengan library lokal akan ditambahkan.
+        Tempel tautan playlist Spotify atau YouTube Music. Setiap track akan dicari di YouTube dan langsung bisa diputar — tanpa perlu impor file lokal.
       </p>
 
       <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
@@ -73,7 +73,7 @@ export function ImportUrlModal() {
       {summary && (
         <div style={{ display: "flex", alignItems: "center", marginBottom: 10 }}>
           <p style={{ margin: 0, fontSize: 13, color: "var(--text-tertiary)" }}>
-            {summary.matched} cocok · {summary.unmatched} tidak ditemukan di library
+            {summary.matched} stream siap · {summary.failed} gagal dicari
           </p>
           <div style={{ flex: 1 }} />
           <button className="ly-btn-ghost" style={{ height: 28 }} onClick={() => setAll("approve")}>Setujui semua</button>
@@ -91,25 +91,27 @@ export function ImportUrlModal() {
                   {it.source.artists || "—"} · {fmtDur(it.source.duration_ms)}
                 </div>
               </div>
-              {it.proposed ? (
+              {it.stream ? (
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                   <span style={{ fontSize: 11, color: "var(--text-tertiary)" }}>→</span>
                   <div style={{ fontSize: 12, maxWidth: 150, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text-secondary)" }}>
-                    {it.proposed.title}
+                    {it.stream.title}
                   </div>
-                  <button className="ly-icon-btn" style={{ width: 26, height: 26 }} onClick={() => playTrack(it.proposed!, [it.proposed!])} aria-label="Putar"><PlayRegular size={14} /></button>
+                  <button className="ly-icon-btn" style={{ width: 26, height: 26 }} onClick={() => playTrack(it.stream!, [it.stream!])} aria-label="Putar"><PlayRegular size={14} /></button>
                 </div>
               ) : (
-                <span style={{ fontSize: 11, color: "var(--accent-warning)" }}>tidak cocok</span>
+                <span style={{ fontSize: 11, color: "var(--accent-warning)" }}>gagal dicari</span>
               )}
-              <button
-                className="ly-icon-btn"
-                style={{ width: 26, height: 26, color: it.decision === "approve" ? "var(--accent-primary)" : undefined }}
-                onClick={() => setDecision(it.id, it.decision === "approve" ? "deny" : "approve")}
-                aria-label={it.decision === "approve" ? "Tolak" : "Setujui"}
-              >
-                {it.decision === "approve" ? <CheckCircleRegular size={16} /> : <CloseCircleRegular size={16} />}
-              </button>
+              {it.stream && (
+                <button
+                  className="ly-icon-btn"
+                  style={{ width: 26, height: 26, color: it.decision === "approve" ? "var(--accent-primary)" : undefined }}
+                  onClick={() => setDecision(it.id, it.decision === "approve" ? "deny" : "approve")}
+                  aria-label={it.decision === "approve" ? "Tolak" : "Setujui"}
+                >
+                  {it.decision === "approve" ? <CheckCircleRegular size={16} /> : <CloseCircleRegular size={16} />}
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -127,7 +129,7 @@ export function ImportUrlModal() {
         </div>
         <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
           <button className="ly-btn-ghost" onClick={closeImport}>Batal</button>
-          <button className="ly-btn-primary" onClick={handleConfirm} disabled={!items.some((i) => i.decision === "approve" && i.proposed)}>
+          <button className="ly-btn-primary" onClick={handleConfirm} disabled={!items.some((i) => i.decision === "approve" && i.stream)}>
             Tambahkan ke playlist
           </button>
         </div>

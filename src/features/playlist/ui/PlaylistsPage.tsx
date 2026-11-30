@@ -32,7 +32,8 @@ export function PlaylistsPage() {
   const open = playlists.find((p) => p.id === openId) ?? findAuto(openId ?? "");
   const isAutoOpen = open ? autoPlaylists.some((a) => a.id === open.id) : false;
   const openTracks: Track[] = open
-    ? open.trackIds.map((id) => tracks.find((t) => t.id === id)).filter((t): t is Track => Boolean(t))
+    ? (open as { tracks?: Track[] }).tracks
+      ?? open.trackIds.map((id) => tracks.find((t) => t.id === id)).filter((t): t is Track => Boolean(t))
     : [];
 
   const submitCreate = () => {
