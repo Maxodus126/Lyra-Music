@@ -1,7 +1,7 @@
 {
   "name": "lyra",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Lyra — offline-first desktop music player (Tauri 2 + Rust + React)",
   "scripts": {
