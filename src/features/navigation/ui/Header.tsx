@@ -101,7 +101,7 @@ function SearchOverlay() {
 
   const playStream = async (c: StreamCandidate) => {
     try {
-      const url = await invoke<string>("stream_resolve_url", { videoId: c.id });
+      const url = await invoke<string>("stream_proxy_url", { videoId: c.id });
       playTrack(buildTrack(c, url), [buildTrack(c, url)]);
       setSearchOpen(false);
     } catch (e) {
@@ -111,10 +111,8 @@ function SearchOverlay() {
 
   const saveStream = async (c: StreamCandidate) => {
     try {
-      const url = await invoke<string>("stream_cached", { videoId: c.id });
+      await invoke<string>("stream_cached", { videoId: c.id });
       toast(`Tersimpan: ${c.title}`);
-      // Masuk ke antrean offline/cache terpisah — detail di tahap berikut.
-      void url;
     } catch (e) {
       toast(String(e));
     }

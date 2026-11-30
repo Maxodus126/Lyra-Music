@@ -63,7 +63,7 @@ async function resolveToStream(src: RemoteTrack): Promise<Track | null> {
   if (!hit) return null;
   let url = "";
   try {
-    url = await invoke<string>("stream_resolve_url", { videoId: hit.id });
+    url = await invoke<string>("stream_proxy_url", { videoId: hit.id });
   } catch {
     return null;
   }

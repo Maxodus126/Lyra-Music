@@ -568,6 +568,7 @@ pub fn run() {
             fetch_betterlyrics,
             stream_search,
             stream_resolve_url,
+            stream_proxy_url,
             stream_cached
         ])
         .register_asynchronous_uri_scheme_protocol("lyra-local", |ctx, request, responder| {
@@ -864,6 +865,15 @@ fn resolve_playlist_url(url: String) -> Result<Vec<RemoteTrack>, String> {
 mod tests {
     use super::*;
 
+    #[test]
+    fn resolve_audio_url_returns_playable_url() {
+        // "Never Gonna Give You Up" — video yang selalu ada.
+        let url = resolve_audio_url("dQw4w9WgXcQ");
+        assert!(url.is_ok(), "resolve gagal: {:?}", url);
+        let url = url.unwrap();
+        assert!(url.starts_with("http"), "URL tidak valid: {url}");
+    }
+
     fn yt_feed() -> &'static str {
         r##"<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
@@ -1070,23 +1080,178 @@ fn stream_search(_app: tauri::AppHandle, query: String) -> Result<Vec<StreamTrac
         .block_on(rp_search(&query))
 }
 
-async fn rp_audio_url(video_id: &str) -> Result<String, String> {
+// InnerTube player via raw HTTP with multi-client fallback (parity with
+// Auralys/innertubex). Each client has distinct context + UA; when YouTube
+// blocks one (403 / empty formats / requires PoToken), we fall through to the
+// next. ANDROID historically returns playable plain URLs without PoToken.
+const ITUBE_PLAYER: &str = "https://www.youtube.com/youtubei/v1/player";
+
+struct ItClient {
+    name: &'static str,
+    version: &'static str,
+    ua: &'static str,
+    sdk: Option<u32>,
+}
+
+const IT_CLIENTS: &[ItClient] = &[
+    ItClient {
+        name: "ANDROID",
+        version: "19.09.37",
+        ua: "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip",
+        sdk: Some(30),
+    },
+    ItClient {
+        name: "TVHTML5",
+        version: "7.20240910.00.00",
+        ua: "Mozilla/5.0 (PlayStation; PlayStation 5/2.00) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
+        sdk: None,
+    },
+    ItClient {
+        name: "IOS",
+        version: "19.09.3",
+        ua: "com.google.ios.youtube/19.09.3 (iPhone14,3; U; CPU iOS 17_0 like Mac OS X)",
+        sdk: None,
+    },
+    ItClient {
+        name: "WEB",
+        version: "2.20240101.00.00",
+        ua: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36",
+        sdk: None,
+    },
+];
+
+fn itube_player(video_id: &str, c: &ItClient) -> Result<serde_json::Value, String> {
+    let mut client_obj = serde_json::json!({
+        "clientName": c.name,
+        "clientVersion": c.version,
+        "hl": "en",
+        "gl": "US",
+        "utcOffsetMinutes": 0,
+    });
+    if let Some(sdk) = c.sdk {
+        client_obj["androidSdkVersion"] = serde_json::json!(sdk);
+    }
+    let body = serde_json::json!({
+        "context": { "client": client_obj },
+        "videoId": video_id,
+        "contentCheckOk": true,
+        "racyCheckOk": true,
+    });
+    let client = reqwest::blocking::Client::builder()
+        .user_agent(c.ua)
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(|e| format!("http client: {e}"))?;
+    let resp = client
+        .post(ITUBE_PLAYER)
+        .header("Content-Type", "application/json")
+        .header("X-Youtube-Client-Name", if c.name == "WEB" { "1" } else { "3" })
+        .header("X-Youtube-Client-Version", c.version)
+        .body(body.to_string())
+        .send()
+        .map_err(|e| format!("innertube player ({}) request: {e}", c.name))?;
+    let status = resp.status();
+    let text = resp.text().map_err(|e| format!("innertube read: {e}"))?;
+    if !status.is_success() {
+        return Err(format!("innertube player ({}) HTTP {}", c.name, status));
+    }
+    serde_json::from_str(&text)
+        .map_err(|e| format!("innertube player ({}) parse: {e}", c.name))
+}
+
+/// Pick the best audio URL from an InnerTube player response (highest bitrate).
+fn pick_audio_url(p: &serde_json::Value) -> Option<String> {
+    let formats = p.pointer("/streamingData/adaptiveFormats")?.as_array()?;
+    formats
+        .iter()
+        .filter_map(|f| {
+            let mime = f.get("mimeType")?.as_str()?;
+            if !mime.starts_with("audio/") {
+                return None;
+            }
+            let url = f.get("url")?.as_str()?;
+            let br = f.get("bitrate").and_then(|b| b.as_u64()).unwrap_or(0);
+            Some((br, url.to_string()))
+        })
+        .max_by_key(|(br, _)| *br)
+        .map(|(_, url)| url)
+}
+
+/// Fallback: rustypipe player (async) — dipakai bila resolusi HTTP multi-client
+/// tidak menghasilkan URL.
+async fn rp_audio_url_fallback(video_id: &str) -> Result<String, String> {
     let rp = RustyPipe::new();
     let player = rp.query().player(video_id).await.map_err(|e| format!("rustypipe player: {e}"))?;
-    let audio = player
+    player
         .audio_streams
         .into_iter()
         .next()
-        .ok_or("tidak ada stream audio")?;
-    Ok(audio.url)
+        .map(|a| a.url)
+        .ok_or_else(|| "tidak ada stream audio (rustypipe)".into())
 }
 
-/// Resolve URL stream audio langsung untuk satu video via InnerTube.
-#[tauri::command]
-fn stream_resolve_url(_app: tauri::AppHandle, video_id: String) -> Result<String, String> {
+/// Resolve audio stream URL with multi-client fallback. Returns the direct URL
+/// from the first client that yields a playable audio format, else falls back
+/// to rustypipe.
+pub fn resolve_audio_url(video_id: &str) -> Result<String, String> {
+    let mut last_err = "semua klien innertube gagal".to_string();
+    for c in IT_CLIENTS {
+        match itube_player(video_id, c) {
+            Ok(p) => {
+                if let Some(url) = pick_audio_url(&p) {
+                    return Ok(url);
+                }
+                last_err = format!("innertube player ({}) tanpa format audio", c.name);
+            }
+            Err(e) => last_err = e,
+        }
+    }
+    // fallback rustypipe
     tokio::runtime::Runtime::new()
         .map_err(|e| format!("tokio runtime: {e}"))?
-        .block_on(rp_audio_url(&video_id))
+        .block_on(rp_audio_url_fallback(video_id))
+        .or(Err(last_err))
+}
+
+/// Resolve URL stream audio langsung untuk satu video via InnerTube
+/// (multi-client). Dipakai oleh frontend saat streaming/cache.
+#[tauri::command]
+fn stream_resolve_url(_app: tauri::AppHandle, video_id: String) -> Result<String, String> {
+    resolve_audio_url(&video_id)
+}
+
+/// Proxy streaming-first: resolve via multi-client, unduh penuh dengan UA
+/// browser (hindari blokir langsung di WebView), simpan ke cache/stream, lalu
+/// kembalikan URL `lyra-local://cache-audio/<id>.<ext>` yang siap diputar.
+/// Inilah jalur putar default untuk hasil Search Online & playlist impor.
+#[tauri::command]
+fn stream_proxy_url(app: tauri::AppHandle, video_id: String) -> Result<String, String> {
+    let base = app.path().app_data_dir().map_err(|e| format!("app-data: {e}"))?;
+    let cache = base.join("lyra/cache/stream");
+    std::fs::create_dir_all(&cache).map_err(|e| format!("mkdir cache: {e}"))?;
+    let url = resolve_audio_url(&video_id)?;
+    let ext = if url.contains("mime=audio/mp4") || url.contains(".m4a") {
+        "m4a"
+    } else if url.contains("mime=audio/webm") || url.contains(".webm") {
+        "webm"
+    } else {
+        "opus"
+    };
+    let file = cache.join(format!("{video_id}.{ext}"));
+    if file.exists() {
+        return Ok(format!("lyra-local://cache-audio/{video_id}.{ext}"));
+    }
+    let client = reqwest::blocking::Client::builder()
+        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36")
+        .build()
+        .map_err(|e| format!("http client: {e}"))?;
+    let resp = client.get(&url).send().map_err(|e| format!("unduh stream: {e}"))?;
+    if !resp.status().is_success() {
+        return Err(format!("unduh stream: HTTP {}", resp.status()));
+    }
+    let bytes = resp.bytes().map_err(|e| format!("baca stream: {e}"))?;
+    std::fs::write(&file, &bytes).map_err(|e| format!("tulis cache: {e}"))?;
+    Ok(format!("lyra-local://cache-audio/{video_id}.{ext}"))
 }
 
 /// Download & cache stream ke disk (app-data/cache/stream), lalu kembalikan
