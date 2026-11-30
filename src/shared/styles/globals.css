@@ -1,0 +1,520 @@
+/* ==========================================================================
+   Lyra Design System — Liquid Glass + Horizon (Auralys/Metrolist tokens)
+   --------------------------------------------------------------------------
+   Two token layers:
+     - default/Liquid: slate canvas + violet/cyan accent (brand harpa Lyra)
+     - data-theme="horizon": palet "Horizon" (Auralys) + font Plus Jakarta Sans
+   ========================================================================== */
+
+/* ── Fonts (Plus Jakarta Sans = font default Auralys) ── */
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/fonts/PlusJakartaSans.ttf") format("truetype");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Bartle";
+  src: url("/fonts/BartleRegular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── Tokens ── */
+:root {
+  --bg-canvas: #020205;
+  --bg-surface: #0a0a0f;
+  --bg-primary: #0f0f17;
+  --bg-elevated: #171723;
+  --bg-panel: #1c1c2a;
+  --bg-overlay: rgba(2, 2, 5, 0.92);
+  --bg-toolbox: rgba(255, 255, 255, 0.05);
+  --bg-toolbox-active: rgba(255, 255, 255, 0.10);
+  --bg-glass: rgba(30, 30, 46, 0.45);
+  --surface-glass: rgba(28, 28, 40, 0.72);
+
+  --border-primary: #232333;
+  --border-secondary: #2a2a3c;
+  --border-tertiary: #323248;
+  --border-white-alpha-14: rgba(255, 255, 255, 0.08);
+  --border-white-alpha-33: rgba(255, 255, 255, 0.16);
+  --border-toolbox-divider: rgba(255, 255, 255, 0.10);
+  --border-accent: rgba(139, 92, 246, 0.35);
+
+  --text-primary: #ffffff;
+  --text-secondary: rgba(255, 255, 255, 0.72);
+  --text-tertiary: rgba(255, 255, 255, 0.45);
+
+  --accent-primary: #8b5cf6;
+  --accent-secondary: #a78bfa;
+  --accent-tertiary: #c084fc;
+  --accent-warning: #facc15;
+  --accent-success: #34d399;
+  --brand-gradient: linear-gradient(135deg, #8b5cf6 0%, #22d3ee 100%);
+  --brand-text: linear-gradient(135deg, #ffffff 0%, #a78bfa 60%, #22d3ee 100%);
+
+  --btn-primary-bg: #8b5cf6;
+  --btn-primary-text: #ffffff;
+
+  --fill-subtle: rgba(255, 255, 255, 0.03);
+  --fill: rgba(255, 255, 255, 0.05);
+  --fill-hover: rgba(255, 255, 255, 0.08);
+  --fill-strong: rgba(255, 255, 255, 0.12);
+
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-control: 10px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  --sidebar-w: 64px;
+  --sidebar-w-expanded: 260px;
+  --miniplayer-h: 76px;
+  --header-h: 60px;
+  --shell-gap: 10px;
+}
+
+/* ── Liquid Glass (iOS 26 style) ── */
+:root[data-theme="liquid"] {
+  --bg-canvas: #050508;
+  --bg-surface: rgba(15, 15, 23, 0.55);
+  --bg-primary: rgba(12, 12, 20, 0.5);
+  --bg-elevated: rgba(24, 24, 36, 0.45);
+  --bg-panel: rgba(22, 22, 34, 0.55);
+  --bg-overlay: rgba(5, 5, 8, 0.82);
+  --bg-toolbox: rgba(255, 255, 255, 0.06);
+  --bg-toolbox-active: rgba(255, 255, 255, 0.12);
+  --bg-glass: rgba(255, 255, 255, 0.05);
+  --surface-glass: rgba(20, 20, 30, 0.62);
+
+  --border-primary: rgba(255, 255, 255, 0.10);
+  --border-secondary: rgba(255, 255, 255, 0.14);
+  --border-tertiary: rgba(255, 255, 255, 0.18);
+  --border-white-alpha-14: rgba(255, 255, 255, 0.14);
+  --border-white-alpha-33: rgba(255, 255, 255, 0.26);
+  --border-toolbox-divider: rgba(255, 255, 255, 0.10);
+  --border-accent: rgba(139, 92, 246, 0.30);
+
+  --fill-subtle: rgba(255, 255, 255, 0.04);
+  --fill: rgba(255, 255, 255, 0.06);
+  --fill-hover: rgba(255, 255, 255, 0.10);
+  --fill-strong: rgba(255, 255, 255, 0.14);
+
+  --btn-primary-bg: #8b5cf6;
+  --btn-primary-text: #ffffff;
+  --lg-highlight: rgba(255, 255, 255, 0.30);
+}
+
+:root[data-theme="liquid"] body,
+:root[data-theme="dark"] body,
+:root[data-theme="horizon"] body {
+  background:
+    radial-gradient(1400px 900px at 15% -10%, color-mix(in srgb, var(--accent-primary) 20%, transparent), transparent 55%),
+    radial-gradient(1100px 800px at 110% 20%, color-mix(in srgb, var(--accent-secondary) 13%, transparent), transparent 50%),
+    radial-gradient(1000px 1000px at 50% 120%, var(--bg-canvas) 40%, transparent 60%),
+    var(--bg-canvas);
+  background-attachment: fixed;
+}
+
+/* ── Horizon (Auralys/Metrolist) — default dark ── */
+:root[data-theme="horizon"] {
+  /* Horizon palette (dark) */
+  --bg-canvas: #0b0c0f;
+  --bg-surface: #15171c;
+  --bg-primary: #1e2128;
+  --bg-elevated: #292d36;
+  --bg-panel: #1e2128;
+  --bg-overlay: rgba(11, 12, 15, 0.92);
+  --bg-toolbox: rgba(255, 255, 255, 0.06);
+  --bg-toolbox-active: rgba(255, 255, 255, 0.12);
+  --bg-glass: rgba(255, 255, 255, 0.05);
+  --surface-glass: rgba(30, 33, 40, 0.62);
+
+  --border-primary: rgba(255, 255, 255, 0.10);
+  --border-secondary: rgba(255, 255, 255, 0.14);
+  --border-tertiary: rgba(255, 255, 255, 0.18);
+  --border-white-alpha-14: rgba(255, 255, 255, 0.14);
+  --border-white-alpha-33: rgba(255, 255, 255, 0.26);
+  --border-toolbox-divider: rgba(255, 255, 255, 0.10);
+
+  --text-primary: #f2f4f7;
+  --text-secondary: #b4bac6;
+  --text-tertiary: #8b92a0;
+  --text-danger: #ff8a80;
+
+  --fill-subtle: rgba(255, 255, 255, 0.04);
+  --fill: rgba(255, 255, 255, 0.06);
+  --fill-hover: rgba(255, 255, 255, 0.10);
+  --fill-strong: rgba(255, 255, 255, 0.14);
+
+  --btn-primary-bg: #8b5cf6;
+  --btn-primary-text: #ffffff;
+
+  /* Horizon radius [4,8,12,16,24,28] */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-control: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+
+  /* Horizon type scale */
+  --fs-display: 34px;
+  --fs-pagetitle: 28px;
+  --fs-headline: 24px;
+  --fs-section: 20px;
+  --fs-rowtitle: 16px;
+  --fs-rowtitle-sm: 14px;
+  --fs-body: 16px;
+  --fs-secondary: 14px;
+  --fs-caption: 12px;
+  --fs-button: 15px;
+  --fs-chip: 13px;
+  --fs-navlabel: 11px;
+}
+
+:root[data-theme="horizon"] body {
+  font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* ── Base ── */
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+* { box-sizing: border-box; }
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+  background: var(--fill-strong);
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--fill-hover); }
+::-webkit-scrollbar-track { background: transparent; }
+
+button { font: inherit; color: inherit; border: none; background: none; cursor: pointer; }
+input, textarea, select {
+  font: inherit; color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-md);
+  outline: none;
+}
+input::placeholder { color: var(--text-tertiary); }
+
+/* ── Scroll-enhanced panels ── */
+.ly-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-strong) transparent;
+}
+
+/* ── Glass surface ── */
+.ly-glass {
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+}
+.ly-shell-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-xl);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 20px 50px rgba(0, 0, 0, 0.55);
+}
+.ly-shell-panel.ly-glass {
+  background: var(--surface-glass);
+}
+
+:root[data-theme="liquid"] .ly-shell-panel {
+  background: var(--surface-glass);
+}
+
+/* ── Buttons ── */
+.ly-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  transition: background 150ms, color 150ms, transform 100ms, box-shadow 150ms;
+}
+.ly-icon-btn:hover {
+  background: var(--fill-hover);
+  color: var(--text-primary);
+}
+.ly-icon-btn:active { transform: scale(0.94); }
+.ly-icon-btn--active {
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
+}
+
+/* ── Sidebar nav items (Spotify-style, labeled) ── */
+.ly-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background 150ms, color 150ms, opacity 150ms;
+}
+.ly-nav-item:hover {
+  background: var(--fill-hover);
+  color: var(--text-primary);
+}
+.ly-nav-item--active {
+  background: var(--fill-strong);
+  color: var(--text-primary);
+  box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+.ly-nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ly-nav-group-label {
+  padding: 10px 12px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ly-nav-group-label + .ly-nav-item {
+  margin-top: 2px;
+}
+
+.ly-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: var(--radius-full);
+  background: var(--brand-gradient);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  transition: transform 100ms, opacity 150ms, filter 150ms;
+}
+.ly-btn-primary:hover { transform: scale(1.02); filter: brightness(1.1); }
+.ly-btn-primary:active { transform: scale(0.96); }
+.ly-btn-primary:disabled { opacity: 0.5; pointer-events: none; filter: grayscale(0.5); }
+
+.ly-btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-secondary);
+  background: var(--bg-toolbox);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  transition: background 150ms, color 150ms, border-color 150ms;
+}
+.ly-btn-ghost:hover {
+  background: var(--fill-hover);
+  color: var(--text-primary);
+  border-color: var(--border-secondary);
+}
+
+/* ── Tooltip ── */
+.ly-tooltip {
+  position: fixed;
+  z-index: 300;
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-panel);
+  border: 1px solid var(--border-secondary);
+  color: var(--text-primary);
+  font-size: 12px;
+  pointer-events: none;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+  white-space: nowrap;
+}
+
+/* ── Modal ── */
+.ly-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  background: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: ly-fade-in 180ms ease-out;
+}
+.ly-modal {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-secondary);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  min-width: 340px;
+  max-width: 600px;
+  max-height: 88vh;
+  overflow: auto;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 32px 96px rgba(0, 0, 0, 0.6);
+  animation: ly-slide-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ly-shell-panel.ly-glass.ly-modal {
+  background: var(--surface-glass);
+}
+
+/* ── Cards ── */
+.ly-card {
+  position: relative;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform 180ms, box-shadow 180ms, border-color 180ms;
+}
+.ly-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-secondary);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+.ly-card-image-wrap {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ly-card-image-wrap img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+.ly-card-actions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  transition: opacity 180ms;
+  pointer-events: none;
+}
+.ly-card:hover .ly-card-actions { opacity: 1; pointer-events: auto; }
+.ly-card-actions .ly-icon-btn {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  width: 32px; height: 32px;
+}
+
+/* ── Toasts ── */
+.ly-spinner {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2.5px solid var(--text-secondary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: ly-spin 0.7s linear infinite;
+}
+@keyframes ly-spin { to { transform: rotate(360deg); } }
+/* Auralys-style spinning artwork cover */
+@keyframes ly-cover-spin { to { transform: rotate(360deg); } }
+.ly-cover-spin { animation: ly-cover-spin 14s linear infinite; }
+
+/* ── Auralys micro-interactions ── */
+.ly-press {
+  transition: transform 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+.ly-press:active { transform: scale(0.96); }
+.ly-press:hover { transform: scale(1.02); }
+
+/* Marquee untuk judul panjang (Auralys) */
+@keyframes ly-marquee {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(calc(-100% - 24px)); }
+}
+.ly-marquee {
+  display: inline-block;
+  white-space: nowrap;
+  animation: ly-marquee 6s linear infinite;
+}
+
+/* Playing indicator — bar EQ animasi (Auralys/Sp!ify) */
+.ly-eqbar {
+  width: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: ly-eq 1s ease-in-out infinite;
+}
+@keyframes ly-eq {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+.ly-eqbar:nth-child(2) { animation-delay: 0.15s; }
+.ly-eqbar:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes ly-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ly-slide-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes ly-toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Inputs ── */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  height: 4px; border-radius: 4px;
+  background: var(--fill-strong); outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--text-primary); cursor: pointer;
+}
+input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.15); box-shadow: 0 0 8px var(--accent-primary);
+}
+
+/* ── Brand text gradient ── */
+.ly-text-gradient {
+  background: var(--brand-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Link buttons ── */
+.ly-link-btn {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  transition: color 150ms;
+}
+.ly-link-btn:hover { color: var(--text-secondary); }

@@ -1,0 +1,56 @@
+LYRA — END USER LICENSE AGREEMENT
+
+Version 1.0 — last updated 2026-11-29
+
+Copyright (c) 2026 Lyra. All rights reserved.
+
+1. GRANT OF LICENSE
+
+Subject to the terms of this Agreement, Lyra grants you a personal,
+non-exclusive, non-transferable, revocable license to install and use
+the Lyra desktop application ("the Software") on devices you own or
+control, for personal, non-commercial use.
+
+2. RESTRICTIONS
+
+You may not:
+  a) copy, modify, or distribute the Software except as permitted in
+     writing by Lyra;
+  b) reverse engineer, decompile, or disassemble the Software, except to
+     the extent such activity is expressly permitted by applicable law;
+  c) remove or alter any copyright, trademark, or proprietary notices;
+  d) use the Software for any unlawful purpose.
+
+3. INTELLECTUAL PROPERTY
+
+The Software, including its code, audiovisual content, and branding, is
+the exclusive property of Lyra and its licensors and is protected by
+copyright and other intellectual property laws. This Agreement does not
+transfer any ownership rights.
+
+4. DISCLAIMER OF WARRANTY
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. THE ENTIRE RISK
+ARISING OUT OF THE USE OF THE SOFTWARE REMAINS WITH YOU.
+
+5. LIMITATION OF LIABILITY
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, LYRA SHALL NOT BE LIABLE FOR ANY
+INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR
+LOSS OF PROFITS, REVENUE, DATA, OR USE, ARISING OUT OF OR RELATED TO THIS
+AGREEMENT OR THE USE OF THE SOFTWARE.
+
+6. TERMINATION
+
+This Agreement is effective until terminated. It terminates immediately
+upon your breach of any provision. Upon termination, you must uninstall
+the Software and delete all copies.
+
+7. GENERAL
+
+This Agreement is governed by the laws of the Republic of Indonesia. If
+any provision is held unenforceable, the remainder shall continue in full
+force and effect. This Agreement constitutes the entire agreement between
+you and Lyra regarding the Software.

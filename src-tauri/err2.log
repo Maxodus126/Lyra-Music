@@ -1,0 +1,30 @@
+warning: unused variable: `app`
+    --> src\lib.rs:1102:18
+     |
+1102 | fn stream_search(app: tauri::AppHandle, query: String) -> Result<Vec<StreamTrack>, String> {
+     |                  ^^^ help: if this is intentional, prefix it with an underscore: `_app`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused variable: `app`
+    --> src\lib.rs:1121:23
+     |
+1121 | fn stream_resolve_url(app: tauri::AppHandle, video_id: String) -> Result<String, String> {
+     |                       ^^^ help: if this is intentional, prefix it with an underscore: `_app`
+
+warning: function `yt_dlp_bin_name` is never used
+    --> src\lib.rs:1024:4
+     |
+1024 | fn yt_dlp_bin_name() -> &'static str {
+     |    ^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `js_runtime` is never used
+    --> src\lib.rs:1036:4
+     |
+1036 | fn js_runtime(app: &tauri::AppHandle) -> Option<String> {
+     |    ^^^^^^^^^^
+
+warning: `lyra` (lib) generated 4 warnings (run `cargo fix --lib -p lyra` to apply 2 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.50s

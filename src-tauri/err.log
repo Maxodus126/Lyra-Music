@@ -1,0 +1,62 @@
+    Checking lyra v0.1.0 (C:\Users\aflin\Music\1_PROJECT_\Lyra_music\lyra\src-tauri)
+error[E0308]: mismatched types
+    --> src\lib.rs:1082:27
+     |
+1082 |             .and_then(|t| t.url.as_ref())
+     |                           ^^^^^^^^^^^^^^ expected `Option<_>`, found `&_`
+     |
+     = note:   expected enum `std::option::Option<_>`
+             found reference `&_`
+help: try wrapping the expression in `Some`
+     |
+1082 |             .and_then(|t| Some(t.url.as_ref()))
+     |                           +++++              +
+
+error[E0034]: multiple applicable items in scope
+    --> src\lib.rs:1083:14
+     |
+1083 |             .cloned()
+     |              ^^^^^^ multiple `cloned` found
+     |
+     = note: candidate #1 is defined in an impl for the type `std::option::Option<&T>`
+     = note: candidate #2 is defined in an impl for the type `std::option::Option<&mut T>`
+
+error[E0308]: mismatched types
+    --> src\lib.rs:1094:26
+     |
+1094 |             duration_ms: dur,
+     |                          ^^^ expected `u64`, found `u32`
+
+error[E0599]: no method named `map_err` found for opaque type `impl Future<Output = Result<VideoPlayer, rustypipe::error::Error>>` in the current scope
+    --> src\lib.rs:1115:48
+     |
+1115 |         .block_on(rp.query().player(&video_id).map_err(|e| format!("rustypipe player: {e}")));
+     |                                                ^^^^^^^ method not found in `impl Future<Output = Result<VideoPlayer, rustypipe::error::Error>>`
+     |
+    ::: C:\Users\aflin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\futures-util-0.3.34\src\future\try_future\mod.rs:308:8
+     |
+ 308 |     fn map_err<E, F>(self, f: F) -> MapErr<Self, F>
+     |        ------- the method is available for `impl Future<Output = Result<VideoPlayer, rustypipe::error::Error>>` here
+     |
+     = help: items from traits can only be used if the trait is in scope
+help: consider `await`ing on the `Future` and calling the method on its `Output`
+     |
+1115 |         .block_on(rp.query().player(&video_id).await.map_err(|e| format!("rustypipe player: {e}")));
+     |                                                ++++++
+help: trait `TryFutureExt` which provides `map_err` is implemented but not in scope; perhaps you want to import it
+     |
+   7 + use futures_util::future::try_future::TryFutureExt;
+     |
+
+warning: unused variable: `app`
+    --> src\lib.rs:1103:18
+     |
+1103 | fn stream_search(app: tauri::AppHandle, query: String) -> Result<Vec<StreamTrack>, String> {
+     |                  ^^^ help: if this is intentional, prefix it with an underscore: `_app`
+     |
+     = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+Some errors have detailed explanations: E0034, E0308, E0599.
+For more information about an error, try `rustc --explain E0034`.
+warning: `lyra` (lib) generated 1 warning
+error: could not compile `lyra` (lib) due to 4 previous errors; 1 warning emitted
