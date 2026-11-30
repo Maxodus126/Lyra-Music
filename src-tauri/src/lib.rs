@@ -544,13 +544,11 @@ pub fn run() {
         })
         .build();
 
-    let mut builder = tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init());
     #[cfg(windows)]
-    {
-        builder = builder.plugin(global_shortcut);
-    }
+    let builder = builder.plugin(global_shortcut);
     builder
         .invoke_handler(tauri::generate_handler![
             import_local_tracks,
